@@ -1,0 +1,99 @@
+-- Skapar GUI:t
+local player = game.Players.LocalPlayer
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Skapar en bakgrunds-GUI (grå och lite genomskinlig) med texten "Blood Hub"
+local backgroundFrame = Instance.new("Frame")
+backgroundFrame.Size = UDim2.new(0, 220, 0, 180)  -- Justera storleken för att rymma alla knappar
+backgroundFrame.Position = UDim2.new(1, -240, 0, 50)  -- Justera positionen så att den är nära botten
+backgroundFrame.BackgroundColor3 = Color3.fromRGB(169, 169, 169)  -- Grå färg
+backgroundFrame.BackgroundTransparency = 0.5  -- Lätt genomskinlig
+backgroundFrame.BorderSizePixel = 0  -- Ingen kantlinje
+backgroundFrame.Parent = screenGui
+
+-- Lägg till en UICorner för att ge bakgrunden rundade hörn
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 20)  -- Rundade hörn med en radie på 20 pixlar
+corner.Parent = backgroundFrame
+
+-- Lägg till en text för att visa "Blood Hub" på bakgrunden
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(0, 220, 0, 30)  -- Textstorlek
+titleLabel.Position = UDim2.new(0, 0, 0, 0)  -- Placera den i toppen av bakgrunden
+titleLabel.Text = "Blood Hub"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)  -- Vit text
+titleLabel.Font = Enum.Font.SourceSansBold
+titleLabel.TextSize = 24
+titleLabel.BackgroundTransparency = 1  -- Gör bakgrunden osynlig
+titleLabel.Parent = backgroundFrame
+
+-- Skapar en knapp för att sätta position
+local setPositionButton = Instance.new("TextButton")
+setPositionButton.Size = UDim2.new(0, 200, 0, 40)  -- Mindre storlek på knappen
+setPositionButton.Position = UDim2.new(0, 10, 0, 40)  -- Placera den nära toppen av bakgrunden
+setPositionButton.Text = "Set Position"
+setPositionButton.BackgroundColor3 = Color3.fromRGB(0, 255, 0)  -- Grön färg
+setPositionButton.TextColor3 = Color3.fromRGB(255, 255, 255)  -- Vit text
+setPositionButton.Font = Enum.Font.SourceSansBold
+setPositionButton.TextSize = 20
+setPositionButton.Parent = backgroundFrame
+
+-- Skapar en knapp för att teleportera tillbaka (nu samma storlek som "Set Position")
+local teleportButton = Instance.new("TextButton")
+teleportButton.Size = UDim2.new(0, 200, 0, 40)  -- Samma storlek som "Set Position"-knappen
+teleportButton.Position = UDim2.new(0, 10, 0, 90)  -- Placera den nära den första knappen
+teleportButton.Text = "Teleport Back"
+teleportButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)  -- Röd färg
+teleportButton.TextColor3 = Color3.fromRGB(255, 255, 255)  -- Vit text
+teleportButton.Font = Enum.Font.SourceSansBold
+teleportButton.TextSize = 20
+teleportButton.Parent = backgroundFrame
+
+-- Skapar en knapp för att teleportera framåt (10 studs framåt)
+local teleportForwardButton = Instance.new("TextButton")
+teleportForwardButton.Size = UDim2.new(0, 200, 0, 30)  -- Liten knapp för framåt-teleport
+teleportForwardButton.Position = UDim2.new(0, 10, 0, 140)  -- Placera den direkt under "Teleport Back"
+teleportForwardButton.Text = "Teleport Forward"
+teleportForwardButton.BackgroundColor3 = Color3.fromRGB(0, 0, 255)  -- Blå färg
+teleportForwardButton.TextColor3 = Color3.fromRGB(255, 255, 255)  -- Vit text
+teleportForwardButton.Font = Enum.Font.SourceSansBold
+teleportForwardButton.TextSize = 18
+teleportForwardButton.Parent = backgroundFrame
+
+-- Variabel för att hålla spelarens sparade position
+local savedPosition = nil
+
+-- Funktion för att sätta position
+setPositionButton.MouseButton1Click:Connect(function()
+    savedPosition = player.Character.HumanoidRootPart.Position
+    print("Position saved:", savedPosition)
+end)
+
+-- Funktion för att teleportera tillbaka
+teleportButton.MouseButton1Click:Connect(function()
+    if savedPosition then
+        player.Character:MoveTo(savedPosition)
+        print("Teleported back to saved position:", savedPosition)
+    else
+        print("No saved position!")
+    end
+end)
+
+-- Funktion för att teleportera framåt (10 studs)
+teleportForwardButton.MouseButton1Click:Connect(function()
+    local currentPosition = player.Character.HumanoidRootPart.Position
+    local forwardVector = player.Character.HumanoidRootPart.CFrame.LookVector  -- Hitta framåtriktningen
+    local newPosition = currentPosition + forwardVector * 10  -- Flytta framåt med 10 studs
+    player.Character:MoveTo(newPosition)
+    print("Teleported forward by 10 studs to:", newPosition)
+end)
+
+-- Skalar GUI:t efter skärmstorlek
+screenGui.IgnoreGuiInset = true
+screenGui.CanvasSize = UDim2.new(0, game:GetService("Workspace").CurrentCamera.ViewportSize.X, 0, game:GetService("Workspace").CurrentCamera.ViewportSize.Y)
+
+-- Skriver ut knapparnas positioner för att kontrollera
+print("Set Position button at:", setPositionButton.Position)
+print("Teleport button at:", teleportButton.Position)
+print("Teleport Forward button at:", teleportForwardButton.Position)
